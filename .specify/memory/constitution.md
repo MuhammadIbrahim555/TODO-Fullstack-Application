@@ -1,55 +1,64 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+Version change: N/A -> 1.0.0
+Modified principles: None (new constitution)
+Added sections: All principles for Phase II project
+Removed sections: None
+Templates requiring updates: N/A
+Follow-up TODOs: None
+-->
+# Hackathon Todo Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Monorepo Structure
+All project components must reside in the designated monorepo structure: root hackathon-todo/ with folders .spec-kit/, specs/ (with subdirs: features/, api/, database/, ui/), frontend/, backend/, docker-compose.yml, README.md, CLAUDE.md files. Files must never be moved outside this structure. Use @specs/... references in prompts.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Technology & Dependency Rules
+Frontend must use Next.js 16+ (App Router), TypeScript, Tailwind CSS with no other UI libraries. Backend must use FastAPI, SQLModel (for models & queries), Python 3.11+. Database must be Neon Serverless PostgreSQL accessed via DATABASE_URL env var. Authentication must use Better Auth (with JWT plugin enabled) and shared secret (BETTER_AUTH_SECRET). Zero additional runtime dependencies are allowed unless explicitly listed in constitution updates. Use uv (backend), pnpm/npm (frontend) for package management.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Security & Authentication
+Every API endpoint MUST verify JWT from Authorization: Bearer header. Backend MUST extract user_id from verified JWT and enforce ownership (tasks.user_id == decoded user_id). Return 401 Unauthorized on missing/invalid token. Return 403 Forbidden if user tries to access/modify another user's resource. Never store passwords in tasks or custom tables — users table managed by Better Auth. JWT secret shared via env var only — never hardcode.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Data Ownership & Isolation
+All task operations must be filtered by authenticated user_id. No global/shared tasks — strict multi-user isolation required. Existing Phase I in-memory data is NOT migrated — Phase II starts with empty DB per user.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. API Design Principles
+Base path must be /api. Endpoints follow spec exactly: /api/{user_id}/tasks, /api/{user_id}/tasks/{id}, etc. Use HTTP methods correctly (GET list, POST create, PUT update, DELETE, PATCH complete). Request/response bodies use Pydantic/SQLModel models. Maintain consistent error responses (JSON with detail + status code).
 
-### [PRINCIPLE_6_NAME]
+### VI. Frontend Design Principles
+Server Components by default; Client Components only for interactivity. All API calls via centralized client (/lib/api.ts or similar) that attaches JWT. Responsive design with Tailwind — mobile-first approach. Protected routes: redirect to login if not authenticated. Use Next.js auth helpers where appropriate for session/JWT management.
 
+### VII. Code Quality & Style
+Type hints everywhere (TypeScript + Python typing). Docstrings on public functions/classes/endpoints. Follow PEP 8 (backend), ESLint/Prettier defaults (frontend). Maintain small, focused files and functions. No console.log/debug statements in production paths.
 
-[PRINCIPLE__DESCRIPTION]
+### VIII. Development & Workflow Rules
+Follow Agentic Dev Stack: Spec → Plan → Task → Implement (Claude Code only). Reference specs with @specs/... syntax. Update relevant CLAUDE.md files when project conventions change. Use docker-compose for local dev (frontend + backend + optional proxy). Never implement features outside approved specs for current phase.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### IX. Backward Compatibility with Phase I
+Core CRUD behavior (title, description, completed status) must match Phase I semantics. New web UI/API must feel like a natural evolution — same field rules, same completion toggle logic.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### X. Phase II Scope Boundary
+Only the 5 basic CRUD features + authentication. No priorities, tags, search, sort, due dates, or chatbot/sub-agents in Phase II. Save advanced features for Phase III+.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Additional Constraints
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### Security Requirements
+All API communications must use HTTPS in production. Implement rate limiting to prevent abuse. Sanitize all user inputs to prevent injection attacks. Implement proper CORS policies restricting origins appropriately.
+
+### Performance Standards
+API response times should be under 500ms for 95% of requests. Frontend pages should load within 3 seconds on average. Optimize database queries to minimize response times. Implement caching where appropriate.
+
+## Development Workflow
+
+### Review Process
+All code changes must pass automated tests before merging. Code reviews are mandatory for all pull requests. At least one team member must approve changes before merging. Automated linting and formatting checks must pass.
+
+### Quality Gates
+All tests must pass before merging to main branch. Code coverage must remain above 80%. Security scanning must show no critical vulnerabilities. Performance benchmarks must not degrade significantly.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other practices. All implementations must comply with these principles. Amendments require documentation, approval, and migration plan. All PRs/reviews must verify compliance. Complexity must be justified. Use CLAUDE.md files for runtime development guidance.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-01-24 | **Last Amended**: 2026-01-24
